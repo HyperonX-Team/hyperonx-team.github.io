@@ -1,59 +1,66 @@
 # HyperonX — hyperonx-team.github.io
 
-The HyperonX landing site. A static, dependency-free site that deploys as-is to
-GitHub Pages. No backend, no build step, no runtime server.
+The HyperonX landing site, served at `https://hyperonx-team.github.io/`.
 
-> We redesign broken systems.
+This repository now hosts the **React site** (built from `hyperonx-site`) as the
+organization root page. The previous hand-written static site is preserved
+unchanged in [`legacy/`](./legacy/) and still browsable at
+`https://hyperonx-team.github.io/legacy/`.
 
-## Run it
+## How this is built
 
-Any static file server works, no build required:
+The source lives in `HyperonX-Team/hyperonx-site` and is a Vite + React + TypeScript
+app that compiles to a **single self-contained `index.html`** via
+`vite-plugin-singlefile`. This repository holds only the built output.
+
+There is no build step here. GitHub Pages serves the committed files directly
+(legacy build, `main` branch, root path). `.nojekyll` is committed so Jekyll
+never processes it.
+
+## Updating the site
 
 ```sh
-python3 -m http.server 8080
-# open http://localhost:8080
+# in the source repository
+git clone https://github.com/HyperonX-Team/hyperonx-site.git
+cd hyperonx-site
+npm install --include=dev
+npm run build          # writes dist/
+
+# copy the build into this repo at the root
+cp -r dist/* ../hyperonx-team.github.io/
+cd ../hyperonx-team.github.io
+git add -A && git commit -m "site: update" && git push
 ```
-
-## Deploy
-
-Push to `main` on `hyperonx-team/hyperonx-team.github.io`. GitHub Pages
-serves it at `https://hyperonx-team.github.io/`. `.nojekyll` is committed so
-Jekyll never touches it.
 
 ## Structure
 
 ```
 .
-├── index.html        semantic page shell, all sections + no-JS fallback
-├── style.css         tokenized stylesheet (design tokens in DESIGN.md)
-├── app.js            enhancement layer: hero canvas, GitHub index, slider
-├── DESIGN.md         the visual contract every CSS value follows
-├── favicon → assets/
-└── assets/
-    ├── favicon.svg
-    ├── og.png                        social share image
-    └── fonts/                        self-hosted variable woff2
-        ├── space-grotesk-latin.woff2
-        └── jetbrains-mono-latin.woff2
+├── index.html                the whole site (HTML + CSS + JS inlined, ~238 KB)
+├── favicon.svg
+├── fonts/                    self-hosted woff2
+│   ├── archivo-latin.woff2
+│   ├── archivo-black-latin.woff2
+│   ├── ibm-plex-mono-500-latin.woff2
+│   └── ibm-plex-mono-600-latin.woff2
+├── images/
+│   ├── circuit-board.jpg
+│   └── hands-keyboard.jpg
+├── legacy/                   the previous static site, preserved as-is
+└── .nojekyll
 ```
 
-## How the site works
+All asset references are relative (`./fonts/...`, `./images/...`), so the site
+works at the root path and under any subpath without reconfiguration.
 
-- **Fully readable without JavaScript.** All copy and the section system are
-  server-rendered in `index.html`. If JS or the GitHub API fails, a static
-  index of the known public systems remains, linked to the real repositories.
-- **Live repository index.** `app.js` makes ONE request per load to
-  `api.github.com/orgs/HyperonX-Team/repos`, caches it in memory, classifies
-  each repo via lightweight heuristics (communications / hardware / biotech /
-  compute / research), and renders artifact-style cards. READMEs are pulled
-  from `raw.githubusercontent.com` (not rate-limited) to enrich summaries.
-  The dataset is never hard-coded — new public repos appear automatically.
-- **Honest by construction.** Verified repository facts are labeled as such.
-  Design-target statements are labeled as HyperonX thesis/interpretation.
-  No testimonials, no investors, no fake metrics, no padded numbers.
+## The other deployment
 
-## Notes on the GitHub API
+`HyperonX-Team/hyperonx-site` is still published at
+`https://hyperonx-team.github.io/hyperonx-site/` by its own Pages workflow.
+That is a separate deployment of the same source and is unaffected by this
+repository.
 
-Unauthenticated public API is limited to 60 requests/hour. The site uses 1 per
-load and degrades to the static fallback on any failure, so a rate-limit hit
-never breaks the page.
+## Verification
+
+The committed build was rendered in a headless browser before pushing: no
+console errors, both images load, fonts resolve, page height ~6,600 px.
