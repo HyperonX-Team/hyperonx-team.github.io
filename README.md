@@ -36,16 +36,12 @@ git add -A && git commit -m "site: update" && git push
 
 ```
 .
-├── index.html                the whole site (HTML + CSS + JS inlined, ~238 KB)
-├── favicon.svg
-├── fonts/                    self-hosted woff2
-│   ├── archivo-latin.woff2
-│   ├── archivo-black-latin.woff2
-│   ├── ibm-plex-mono-500-latin.woff2
-│   └── ibm-plex-mono-600-latin.woff2
-├── images/
-│   ├── circuit-board.jpg
-│   └── hands-keyboard.jpg
+├── index.html                the whole site (HTML + CSS + JS inlined, ~305 KB)
+├── mark.svg                  favicon / site mark
+├── pulse.mp3                 ambient audio toggle
+├── licenses/                 font licenses (Anton, Host Grotesk, IBM Plex Mono)
+├── images/                   *.webp illustrations (+ legacy *.jpg, kept)
+├── fonts/                    legacy self-hosted woff2, kept
 ├── legacy/                   the previous static site, preserved as-is
 └── .nojekyll
 ```
